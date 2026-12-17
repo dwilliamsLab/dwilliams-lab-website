@@ -1,0 +1,26 @@
+name: Publication audit
+on:
+  push:
+    branches: [website-redesign]
+    paths: [.github/workflows/publication-audit.yml, _cite/audit.py, src/content/members/drake-williams.md, src/data/citations.yaml, src/data/sources.yaml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install PyYAML==6.0.2
+      - run: python _cite/audit.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: publication-audit
+          path: audit.json
+          retention-days: 14
+          if-no-files-found: error
