@@ -1,0 +1,42 @@
+name: Redesign check
+on:
+  push:
+    branches: [website-redesign]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Record citation baseline and check input parity
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          import { parse } from 'yaml';
+          import assert from 'node:assert/strict';
+          const read = path => parse(readFileSync(path, 'utf8'));
+          for (const name of ['sources', 'orcid', 'citations']) {
+            const rows = read(`src/data/${name}.yaml`);
+            assert(Array.isArray(rows) && rows.length, `Empty or invalid ${name}`);
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- ${name}: ${rows.length} records\n`);
+            if (name !== 'citations' && readFileSync('_cite/cite.py', 'utf8').includes('_data/')) {
+              assert.deepEqual(rows, read(`_data/${name}.yaml`), `Legacy ${name} input differs from Astro`);
+            }
+          }
+          JS
+      - name: Build from source and verify key pages
+        run: |
+          rm -rf dist .astro
+          npm run build
+          for page in index research/index publications/index team/index; do
+            test -s "dist/$page.html" || { echo "Missing page: $page"; exit 1; }
+          done
