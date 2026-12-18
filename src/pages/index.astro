@@ -1,154 +1,75 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import '@/styles/pages/home.css';
-import { getCollection, render } from 'astro:content';
 import GalleryAccordion from '@/components/GalleryAccordion.astro';
-import galleryCategories from '@/data/gallery.yaml';
-
-const posts = (await getCollection('posts'))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+import Specimen from '@/components/Specimen.astro';
+import gallery from '@/data/gallery.yaml';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('posts')).sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
+const topics = [['cluster','Spatial immunity'],['barrier','Barrier biology'],['antibody','Antibody memory'],['microbes','Host–microbe interactions'],['repair','Tissue repair']] as const;
+const intro = 'We investigate how the cells and structures of the oral mucosa work together to defend against microbes, sustain immune responses, and repair injury.';
+const date = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 ---
-
-<BaseLayout
-  title="Laboratory of Oral Mucosal Immunity"
-  description="We investigate how local tissue organization and microbial exposure shape adaptive immunity, wound healing, and whole-body physiology at the oral barrier."
->
-  <!-- Hero + Life in the Lab share the main column; Lab News sits beside
-       both as a sticky, height-capped sidebar on desktop, scrolling
-       internally so a growing post list never adds page height or spills
-       past the bottom of the main column. On mobile this collapses to one
-       column, with news below, as before. -->
-  <div class="container--wide">
-    <div class="home-split">
-      <div class="home-main">
-        <section class="hero">
-          <h1 class="hero-headline">
-            Decoding how the oral barrier signals, senses, and heals
-          </h1>
-          <p class="hero-body">
-            The mouth is a densely colonized barrier that must distinguish friend from foe,
-            repair constant injury, and relay information to distant tissues. Our lab investigates
-            how local tissue organization and microbial exposure shape adaptive immunity,
-            wound healing, and whole‑body physiology at this interface.
-          </p>
-          <a href="/research" class="btn btn-primary">Read more about our research</a>
-        </section>
-
-        <section class="section section--sm">
-          <h2 class="section-heading">Life in the Lab</h2>
-          <GalleryAccordion categories={galleryCategories} />
-        </section>
-      </div>
-
-      <aside class="home-news" aria-label="Lab news">
-        <h2 class="section-heading">Lab News</h2>
-        {posts.length === 0 ? (
-          <p style="color: var(--color-text-muted)">No posts yet.</p>
-        ) : (
-          <ul role="list" class="post-list">
-            {posts.map(async (post) => {
-              const { Content } = await render(post);
-              const prettyDate = post.data.date.toLocaleDateString('en-US', {
-                year: 'numeric', month: 'long', day: 'numeric'
-              });
-              return (
-                <li>
-                  <button
-                    class="post-card"
-                    type="button"
-                    aria-haspopup="dialog"
-                  >
-                    {post.data.image && (
-                      <div class="post-card-thumb">
-                        <img
-                          src={'/' + post.data.image}
-                          alt={post.data.title}
-                          width="64"
-                          height="64"
-                          loading="lazy"
-                        />
-                      </div>
-                    )}
-                    <div class="post-card-body">
-                      <span class="post-title">{post.data.title}</span>
-                      <time class="post-date" datetime={post.data.date.toISOString()}>
-                        {prettyDate}
-                      </time>
-                    </div>
-                  </button>
-
-                  <dialog class="post-dialog" aria-labelledby={'post-title-' + post.id}>
-                    <div class="post-dialog-card">
-                      <button
-                        class="post-dialog-close"
-                        type="button"
-                        data-dialog-close
-                        aria-label={'Close post: ' + post.data.title}
-                      >
-                        ×
-                      </button>
-
-                      {post.data.image && (
-                        <div class="post-dialog-image">
-                          <img
-                            src={'/' + post.data.image}
-                            alt={post.data.title}
-                            width="480"
-                            height="320"
-                            loading="eager"
-                          />
-                        </div>
-                      )}
-
-                      <h2 id={'post-title-' + post.id} class="post-dialog-title">
-                        {post.data.title}
-                      </h2>
-                      <time class="post-dialog-date" datetime={post.data.date.toISOString()}>
-                        {prettyDate}
-                      </time>
-
-                      <div class="post-dialog-body prose">
-                        <Content />
-                      </div>
-                    </div>
-                  </dialog>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </aside>
+<BaseLayout description={intro}>
+  <div class='atlas'>
+    <section class='opening'>
+      <Specimen kind='plasma' />
+      <h1>Exploring the architecture <em>of oral immunity</em></h1>
+      <p>{intro}</p>
+      <a href='/research/'>Explore our research <span aria-hidden='true'>↗</span></a>
+    </section>
+    <section class='directions'>
+      <h2>Research directions</h2>
+      <ul role='list'>{topics.map(([kind,label]) => <li><Specimen kind={kind} />{label}</li>)}</ul>
+    </section>
+    <div class='journal'>
+      <section><h2>Life in the Lab</h2><GalleryAccordion categories={gallery} /></section>
+      <section class='updates' id='news'>
+        <h2>Lab News</h2>
+        {!posts.length && <p>No posts yet.</p>}
+        {posts.map((post,i) => <a class:list={['story',{older:i >= 3}]} href={`/news/${post.id}/`}><time datetime={post.data.date.toISOString()}>{date.format(post.data.date)}</time>{post.data.title}</a>)}
+        {posts.length > 3 && <button hidden type='button' aria-expanded='false'>Older news</button>}
+      </section>
     </div>
   </div>
-
-  <script is:inline>
-    const postCards = document.querySelectorAll('.post-card');
-    const postDialogs = document.querySelectorAll('.post-dialog');
-
-    postCards.forEach((card) => {
-      card.addEventListener('click', () => {
-        const parent = card.closest('li');
-        const dialog = parent?.querySelector('.post-dialog');
-        if (dialog && typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        }
-      });
-    });
-
-    postDialogs.forEach((dialog) => {
-      const closeButton = dialog.querySelector('[data-dialog-close]');
-      closeButton?.addEventListener('click', () => dialog.close());
-      dialog.addEventListener('click', (event) => {
-        const card = dialog.querySelector('.post-dialog-card');
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        const clickedInside =
-          event.clientX >= rect.left &&
-          event.clientX <= rect.right &&
-          event.clientY >= rect.top &&
-          event.clientY <= rect.bottom;
-        if (!clickedInside) dialog.close();
-      });
-    });
-  </script>
 </BaseLayout>
+<script>
+  const news = document.querySelector('#news');
+  const button = news?.querySelector('button');
+  if (news && button) {
+    const older = news.querySelectorAll<HTMLElement>('.older');
+    function show(expanded: boolean) {
+      older.forEach(link => link.hidden = !expanded);
+      button?.setAttribute('aria-expanded',String(expanded));
+      if (button) button.textContent = expanded ? 'Show less' : 'Older news';
+    }
+    show(false);
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const expand = button.getAttribute('aria-expanded') !== 'true';
+      show(expand);
+      if (expand) older[0]?.focus();
+    });
+  }
+</script>
+<style>
+  .atlas {width:min(92%,72rem);margin:auto;color:var(--ink)}
+  .opening,.directions {text-align:center;border-bottom:1px solid var(--rule)}
+  .opening {padding:clamp(2rem,4vw,3.5rem) 0}
+  .atlas h1,.atlas h2 {color:var(--ink);font:400 clamp(2rem,3vw,2.7rem)/1.1 var(--font-display);margin:0}
+  .atlas h1 {font-size:clamp(2.65rem,6vw,5.3rem);line-height:1.01;margin:1rem auto;letter-spacing:-.025em;text-wrap:balance}
+  em {display:block;font-style:italic}
+  .opening p {max-width:56ch;margin:1.25rem auto;color:#343c37;font-size:clamp(1rem,1.45vw,1.15rem);line-height:1.6;text-wrap:pretty}
+  .opening a,.updates button {font:500 .95rem var(--font-body);color:var(--umn-maroon);background:none;border:0;border-bottom:2px solid var(--umn-gold);padding:.45rem 0;text-decoration:none;cursor:pointer}
+  .directions,.journal {padding-top:clamp(2rem,4vw,3.5rem)}
+  .directions ul {display:flex;flex-wrap:wrap;justify-content:center;gap:1.75rem 0;padding:0;list-style:none;margin:2rem 0 3rem}
+  .directions li {width:20%;padding:0 .4rem;font:400 clamp(1.25rem,2vw,1.55rem)/1.15 var(--font-display);text-wrap:balance}
+  .journal {display:grid;grid-template-columns:3fr 2fr;gap:5%}
+  .journal section {min-width:0}
+  .journal h2 {margin-bottom:1.25rem}
+  .updates .story {display:block;padding:.85rem 0;border-top:1px solid var(--rule);color:var(--ink);line-height:1.45;text-decoration:none}
+  .updates [hidden] {display:none}
+  .updates .story:hover {text-decoration:underline}
+  time {display:block;color:var(--umn-maroon);font-size:.8rem;margin-bottom:.2rem}
+  @media(max-width:52rem){.directions li{width:33.33%}.journal{grid-template-columns:1fr;gap:2rem}}
+  @media(max-width:34rem){.directions li{width:50%}}
+</style>

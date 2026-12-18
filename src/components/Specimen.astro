@@ -1,0 +1,23 @@
+---
+interface Props { kind: 'plasma'|'cluster'|'barrier'|'antibody'|'microbes'|'repair' }
+const {kind} = Astro.props;
+const series = (n: number) => Array.from({length:n},(_,i)=>i);
+---
+<svg viewBox='0 0 140 108' class:list={{hero:kind==='plasma'}} aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'>
+  {kind==='plasma' && <g transform='rotate(-22 70 54)'>
+    <ellipse cx='70' cy='54' rx='55' ry='42' stroke-width='1.6'/>
+    <ellipse cx='70' cy='54' rx='52' ry='39' stroke-width='.6'/>
+    {series(92).map(i => <path transform={`translate(70 54) scale(1 .75) rotate(${i*360/92})`} d={`M50 0l${-4-3*Math.cos(i*1.9)} 2`} stroke-width='.75'/>)}
+    {series(10).map(i => <path d={`M${54+i*3} ${22+i*.7} Q${116+i} ${32+i*2} ${111-i*2} ${59+i} Q${104-i*2} ${83-i*.6} ${62+i} ${86-i}`} stroke-width='.7'/>)}
+    <ellipse cx='54' cy='53' rx='24' ry='23' fill='var(--paper)'/>
+    <circle cx='54' cy='53' r='21'/>
+    {series(8).map(i => <path transform={`rotate(${45*i} 54 53)`} d='M48 34Q54 30 60 34L56 44L53 40L51 45Z' fill='currentColor'/>)}
+    {series(51).map(i => <circle cx={54+Math.sqrt(i)*2.55*Math.cos(i*2.4)} cy={53+Math.sqrt(i)*2.55*Math.sin(i*2.4)} r='.6' stroke-width='.55'/>)}
+  </g>}
+  {kind==='cluster' && [[35,40],[48,24],[73,25],[96,36],[107,57],[89,78],[59,83],[36,67],[54,46],[72,57],[55,65],[84,43]].map(([x,y],i)=><g transform={`translate(${x} ${y}) rotate(${i*37})`}><circle r='12' fill='var(--paper)'/><circle cx='1' r='9'/>{series(6).map(j=><path d={`M${j*2-5} -6q-3 5 0 12`} />)}</g>)}
+  {kind==='barrier' && <g>{series(7).map(i=><g transform={`translate(${19+i*15} ${60+9*Math.cos(i*.8)})`}><path d='M-7 17Q-10 5 -6 -10L7 -12Q10 0 7 17Q0 21 -7 17ZM-6 -13Q-11 -25 0 -24L9 -23L7 -14Z'/><ellipse cy='5' rx='4' ry='7'/><path d='M-2 3v5M1 1v8M-3 -18h6'/></g>)}<path d='M10 89C45 94 47 62 91 79L120 82'/></g>}
+  {kind==='antibody' && <g stroke-width='2'>{[-1,1].map(s=><g transform={`translate(70 0) scale(${s} 1)`}><path d='M2 93V57L31 20Q37 14 40 22L11 61V93Q6 98 2 93ZM17 59L45 25Q54 24 51 33L25 64Z'/><path d='M6 63V90M10 54L34 24M23 59L46 31M2 76H11M18 38L35 51' stroke-width='1'/></g>)}</g>}
+  {kind==='microbes' && [[38,36,34],[84,27,-14],[63,59,-36],[104,64,64],[37,79,22],[80,85,5]].map(([x,y,a])=><g transform={`translate(${x} ${y}) rotate(${a})`}><path d='M17 0C29 1 23 13 37 8'/><rect x='-17' y='-7' width='34' height='14' rx='7' fill='var(--paper)'/>{series(9).map(i=><path d={`M${i*3-11} -4l-3 8`} stroke-width='.75'/>)}</g>)}
+  {kind==='repair' && [0,1].map(i=><g transform={`translate(${i*4} ${i*25-12}) rotate(-26 70 54)`}><path d='M4 55Q39 53 54 44Q69 35 88 48Q103 55 134 50Q98 56 85 61Q68 71 50 59Q39 54 4 55Z'/><ellipse cx='69' cy='53' rx='12' ry='5'/>{series(5).map(j=><path d={`M20 ${48+j}Q54 ${29+j*2} 84 ${42+j}T128 ${46+j}`} stroke-width='.65'/>)}</g>)}
+</svg>
+<style>svg{display:block;width:min(100%,7rem);height:auto;margin:0 auto .7rem;color:var(--ink)}svg.hero{width:clamp(8rem,14vw,11rem)}</style>
