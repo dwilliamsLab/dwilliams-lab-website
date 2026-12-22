@@ -17,6 +17,8 @@ permissions:
 
 jobs:
   build-preview:
+    # This job can publish, so it only runs for branches in this repo, not outside copies
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
 
     steps:

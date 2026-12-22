@@ -1,22 +1,42 @@
-name: on-pull-request
-run-name: on pull request activity
+name: Website check
+run-name: check that the site still builds
 
+# This runs code from the pull request, which can come from anyone.
+# Keep it on pull_request, read only, with no secrets. Do not use pull_request_target.
 on:
-  pull_request_target:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - closed
+  pull_request:
+    branches:
+      - main
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: website-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  update-citations:
-    uses: ./.github/workflows/update-citations.yaml
+  build:
+    name: Site builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
-  build-preview:
-    needs: update-citations
-    uses: ./.github/workflows/astro-build-preview.yaml
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build from source and check key pages
+        run: |
+          rm -rf dist .astro
+          npm run build
+          for page in index research/index publications/index team/index; do
+            test -s "dist/$page.html" || { echo "Missing page: $page"; exit 1; }
+          done
