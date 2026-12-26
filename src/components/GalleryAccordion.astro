@@ -1,6 +1,7 @@
 ---
 /**
  * GalleryAccordion.astro
+ * Used on the Lab life page (/lab-life/).
  * A single accordion with one panel per photo category (e.g. "Around the
  * lab", "Presentations", "Group outings"). Category labels are visible on
  * the vertical spine at all times; hovering a panel expands it and swaps
@@ -208,9 +209,13 @@ function metaLine(item: GalleryItem) {
 
   @media (max-width: 900px) {
     .accordion { height: auto; flex-direction: column; }
-    .accordion-panel { height: 96px; flex: none !important; }
-    .accordion:has(.accordion-panel:hover) .accordion-panel:hover { height: 320px; }
+    /* Stacked on small screens: show each photo whole enough to read
+       (3:2) and keep its title visible, since there is no hover. */
+    .accordion-panel { height: auto; aspect-ratio: 3 / 2; flex: none !important; }
+    .accordion-panel img { object-position: 50% 25%; }
     .accordion-spine { display: none; }
+    .accordion-caption-title,
+    .accordion-caption-sub { opacity: 1; transform: none; }
   }
 
   /* -- Lightbox dialog (same pattern as before, scoped to one category) -- */

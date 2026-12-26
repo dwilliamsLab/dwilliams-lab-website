@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import GalleryAccordion from '@/components/GalleryAccordion.astro';
 import FeaturedSpecimen from '@/components/FeaturedSpecimen.astro';
 import Specimen from '@/components/Specimen.astro';
 import specimens from '@/data/specimens.yaml';
 import gallery from '@/data/gallery.yaml';
 import {getCollection} from 'astro:content';
 const posts=(await getCollection('posts')).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
+const photo=gallery.flatMap(c=>c.items??[]).find(i=>i.featured)??gallery[0]?.items?.[0];
 const topics=specimens.filter(s=>s.study&&s.label);
 const intro='We study how cells and tissues at the oral barrier organize immunity, respond to microbes, and repair injury.';
 const date=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -22,7 +22,9 @@ const stories=posts.map(({id,data})=>({href:`/news/${id}/`,title:data.title,iso:
 <section class='directions'><h2>Research directions</h2>
 <ul role='list'>{topics.map(s=><li><Specimen file={s.study}/>{s.label}</li>)}</ul></section>
 <div class='journal'>
-<section><h2>Life in the Lab</h2><GalleryAccordion categories={gallery}/></section>
+<section class='lab'><h2>Meet the lab</h2>
+{photo && <img src='/images/home/lab-photo-800.webp' srcset='/images/home/lab-photo-800.webp 800w, /images/home/lab-photo-1600.webp 1600w' sizes='(max-width:52rem) 94vw, 43rem' width='1600' height='1067' alt={photo.alt} loading='lazy' decoding='async'/>}
+<p><a href='/team/'>Our people&nbsp;<span aria-hidden='true'>↗</span></a><a href='/lab-life/'>Lab life&nbsp;<span aria-hidden='true'>↗</span></a></p></section>
 <section id='news'><h2>Lab News</h2>
 {!stories.length && <p>No posts yet.</p>}
 {stories.slice(0,3).map(s=><a href={s.href}><time datetime={s.iso}>{s.day}</time>{s.title}&nbsp;<span aria-hidden='true'>↗</span></a>)}
@@ -34,10 +36,10 @@ const stories=posts.map(({id,data})=>({href:`/news/${id}/`,title:data.title,iso:
 .atlas h1,.atlas h2{font:italic 400 clamp(1.8rem,4vw,3rem)/1.1 var(--serif);color:inherit;margin:0 0 1rem}
 .atlas h1{font:400 clamp(2.25rem,6.4vw,4.8rem)/1.02 var(--serif);letter-spacing:-.035em;margin:1.3rem auto}
 em{display:block;font-style:italic}.opening p{max-width:67ch;margin:1rem auto;color:inherit;font-size:clamp(1rem,1.8vw,1.35rem);line-height:1.42;text-wrap:balance}
-.opening a,summary{color:inherit;cursor:pointer;text-decoration:underline 1px;text-underline-offset:.3em}.opening span,#news span{color:var(--umn-maroon);font:1.25em/1 var(--serif)}
+.opening a,.lab a,summary{color:inherit;cursor:pointer;text-decoration:underline 1px;text-underline-offset:.3em}.opening span,.lab span,#news span{color:var(--umn-maroon);font:1.25em/1 var(--serif)}
 .directions h2{display:flex;align-items:center;gap:2vw;justify-content:center}.directions h2::before,.directions h2::after{content:'';flex:1;border-top:var(--line)}
 .directions ul{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem 0;padding:0;list-style:none;margin:1rem 0 2.5rem}
 .directions li{box-sizing:border-box;width:20%;padding:0 .4rem;font:italic 400 clamp(1rem,1.8vw,1.35rem)/1.15 var(--serif);text-wrap:balance}
-.journal{border-top:var(--line);display:grid;grid-template-columns:64% 36%}.journal section{min-width:0;padding:1.4rem 3vw 0 0}#news{border-left:var(--line);padding:1.4rem 0 0 3vw}#news a{display:block;padding:.85rem 0;border-top:var(--line);color:inherit;line-height:1.45;text-decoration:none}#news a:hover{text-decoration:underline}time{display:block;font-size:.8rem;margin-bottom:.2rem}
+.journal{border-top:var(--line);display:grid;grid-template-columns:64% 36%}.journal section{min-width:0;padding:1.4rem 3vw 0 0}.lab img{display:block;width:100%;height:auto}.lab p{display:flex;flex-wrap:wrap;gap:.6rem 2.2rem;margin:1rem 0 0}#news{border-left:var(--line);padding:1.4rem 0 0 3vw}#news a{display:block;padding:.85rem 0;border-top:var(--line);color:inherit;line-height:1.45;text-decoration:none}#news a:hover{text-decoration:underline}time{display:block;font-size:.8rem;margin-bottom:.2rem}
 @media(max-width:52rem){.directions li{width:33.33%}.journal{display:block}.journal section{padding-right:0}#news{border:0;border-top:var(--line);padding-left:0;margin-top:2rem}}@media(max-width:34rem){.directions li{width:50%}}
 </style>
