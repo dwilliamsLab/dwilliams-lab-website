@@ -1,0 +1,62 @@
+# Homepage specimens, in figure order.
+#
+# study  Clean drawing shown in the Research directions row, with `label`
+#        as editable text beneath it. No lettering inside the image.
+# plate  Annotated artwork for the featured spot above the headline. The
+#        figure number, name, note and leader line are drawn into the
+#        image, so `name` and `note` here must match the lettering exactly.
+#        They are read aloud to screen-reader users as the image's alt text.
+#
+# Only a specimen whose plate has `reviewed: true` can be featured. Today
+# that is the plasma cell. To add another, supply its annotated artwork,
+# check the spelling in the image against `name` and `note`, then add a
+# `plate` block. A clean study must never stand in for a plate.
+#
+# Files live in public/images/specimens/ and are made from the masters in
+# design/specimens/ by `node scripts/prepare-specimens.mjs`.
+
+- id: plasma-cell
+  figure: 1
+  name: Plasma cell
+  note: A specialized B cell that produces and secretes antibodies.
+  plate:
+    file: plasma-cell-plate
+    width: 900
+    height: 440
+    center: 0.257 # where the middle of the cell sits across the image (0 to 1)
+    reviewed: true
+
+- id: immune-cell-neighborhood
+  figure: 2
+  name: Immune cell neighborhood
+  proposedNote: A community of immune cells organized within a tissue.
+  label: Spatial immunity
+  study: immune-cell-neighborhood
+
+- id: stratified-oral-epithelium
+  figure: 3
+  name: Oral epithelium
+  proposedNote: A layered cellular barrier that separates underlying tissues from the oral environment.
+  label: Barrier biology
+  study: stratified-oral-epithelium
+
+- id: immunoglobulin
+  figure: 4
+  name: Antibody
+  proposedNote: A protein that recognizes and binds specific molecular targets.
+  label: Local antibody immunity
+  study: immunoglobulin
+
+- id: oral-bacteria
+  figure: 5
+  name: Oral bacteria
+  proposedNote: Microorganisms that inhabit the diverse surfaces of the mouth.
+  label: Host–microbe interactions
+  study: oral-bacteria
+
+- id: fibroblast
+  figure: 6
+  name: Fibroblast
+  proposedNote: A stromal cell that produces and remodels the extracellular matrix.
+  label: Tissue repair
+  study: fibroblast

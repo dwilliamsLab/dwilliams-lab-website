@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import GalleryAccordion from '@/components/GalleryAccordion.astro';
-import Figure from '@/components/SpecimenFigure.astro';
+import FeaturedSpecimen from '@/components/FeaturedSpecimen.astro';
+import Specimen from '@/components/Specimen.astro';
+import specimens from '@/data/specimens.yaml';
 import gallery from '@/data/gallery.yaml';
 import {getCollection} from 'astro:content';
 const posts=(await getCollection('posts')).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
-const topics=[['cluster','Spatial immunity'],['barrier','Barrier biology'],['antibody','Local antibody immunity'],['microbes','Host–microbe interactions'],['repair','Tissue repair']] as const;
+const topics=specimens.filter(s=>s.study&&s.label);
 const intro='We study how cells and tissues at the oral barrier organize immunity, respond to microbes, and repair injury.';
 const date=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const stories=posts.map(({id,data})=>({href:`/news/${id}/`,title:data.title,iso:data.date.toISOString(),day:date.format(data.date)}));
@@ -13,12 +15,12 @@ const stories=posts.map(({id,data})=>({href:`/news/${id}/`,title:data.title,iso:
 <BaseLayout description={intro}>
 <div class='atlas'>
 <section class='opening'>
-<Figure kind='plasma' number={1} name='Plasma cell' note='A specialized B cell that produces and secretes antibodies.'/>
+<FeaturedSpecimen/>
 <h1>The immune life <em>of the oral mucosa</em></h1>
 <p>{intro}</p><a href='/research/'>Explore our research <span aria-hidden='true'>↗</span></a>
 </section>
 <section class='directions'><h2>Research directions</h2>
-<ul role='list'>{topics.map(([kind,label],i)=><li><Figure kind={kind} number={i+2}/>{label}</li>)}</ul></section>
+<ul role='list'>{topics.map(s=><li><Specimen file={s.study}/>{s.label}</li>)}</ul></section>
 <div class='journal'>
 <section><h2>Life in the Lab</h2><GalleryAccordion categories={gallery}/></section>
 <section id='news'><h2>Lab News</h2>

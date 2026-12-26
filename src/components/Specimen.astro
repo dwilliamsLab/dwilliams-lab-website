@@ -1,9 +1,11 @@
 ---
-interface Props {kind:'plasma'|'cluster'|'barrier'|'antibody'|'microbes'|'repair'}
-const {kind}=Astro.props;
+// A clean study for the Research directions row. It is decorative: the
+// label beside it in the page carries the meaning, so alt stays empty.
+interface Props {file: string}
+const {file} = Astro.props;
+const src = (w: number) => `/images/specimens/${file}-${w}.webp`;
 ---
-<img src={`/images/${kind}.png`} alt='' class:list={{cell:kind==='plasma'}} />
+<img src={src(304)} srcset={`${src(152)} 152w, ${src(304)} 304w`} sizes='9.5rem' width='304' height='272' alt='' decoding='async' />
 <style>
-img{display:block;width:100%;height:clamp(5rem,11vw,8rem);object-fit:contain;margin:0 auto .4rem}
-img.cell{height:auto;aspect-ratio:215/172}
+img{display:block;width:min(100%,9.5rem);height:auto;margin:0 auto .4rem}
 </style>

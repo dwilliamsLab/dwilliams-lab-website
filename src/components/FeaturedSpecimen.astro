@@ -1,0 +1,23 @@
+---
+// The annotated plate above the homepage headline. All lettering is part
+// of the artwork; the alt text carries the same words for screen readers.
+import specimens from '@/data/specimens.yaml';
+interface Props {id?: string}
+const {id = 'plasma-cell'} = Astro.props;
+const reviewed = specimens.filter((s) => s.plate?.reviewed === true && s.note);
+const specimen = reviewed.find((s) => s.id === id) ?? reviewed[0];
+if (!specimen) throw new Error('specimens.yaml has no reviewed plate to feature.');
+const {file, width, height, center} = specimen.plate;
+const half = Math.round(width / 2);
+const src = (w: number) => `/images/specimens/${file}-${w}.webp`;
+const alt = `Notebook drawing of a ${specimen.name.toLowerCase()} with a handwritten note that reads: Fig ${specimen.figure}. ${specimen.name}. ${specimen.note}`;
+---
+<figure style={`--center:${center}`}>
+  <img src={src(width)} srcset={`${src(half)} ${half}w, ${src(width)} ${width}w`} sizes='(min-width: 30rem) 28rem, 94vw' width={width} height={height} alt={alt} fetchpriority='high' decoding='async' />
+</figure>
+<style>
+figure{margin:0 auto .6rem}
+img{display:block;width:min(100%,28rem);height:auto;margin:0 auto}
+/* On wide screens the cell, not the cell plus its note, sits on the page's centre line. */
+@media(min-width:48rem){img{translate:calc((.5 - var(--center)) * 100%) 0}}
+</style>
