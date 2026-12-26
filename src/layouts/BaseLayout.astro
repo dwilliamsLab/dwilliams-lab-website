@@ -51,7 +51,7 @@ const links = ['Research', 'Team', 'Publications', 'Events', 'Resources', 'Value
   <body>
     <a class='skip-link' href='#main-content'>Skip to content</a>
     <header class='mast'>
-      <a class='name' href='/'>{siteName}</a>
+      <a class='name' href='/'>Laboratory <em>of</em> Oral Mucosal Immunity</a>
       <span class='affiliation'>University of Minnesota</span>
       <nav aria-label='Main navigation'>
         {links.map(label => {
@@ -78,17 +78,16 @@ const links = ['Research', 'Team', 'Publications', 'Events', 'Resources', 'Value
   .mast, .colophon { width: min(92%, 72rem); margin-inline: auto; text-align: center; }
   .mast { padding-top: clamp(1.4rem, 3vw, 2.6rem); }
   .mast a, .colophon a { color: var(--umn-maroon); text-decoration: none; }
-  .name { display: block; font: 400 clamp(2rem, 4.2vw, 3.5rem)/1.08 var(--font-display); text-wrap: balance; }
-  .affiliation { display: block; margin: .65rem auto 1rem; color: var(--umn-maroon); font-size: .875rem; letter-spacing: .055em; }
-  .affiliation::after { content: ''; display: block; width: 2.75rem; height: 2px; margin: .8rem auto 0; background: var(--umn-gold); }
-  .mast nav, .colophon { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 clamp(1rem, 3vw, 2.5rem); border-top: 1px solid var(--rule); }
-  .mast nav { border-bottom: 1px solid var(--rule); }
+  .mast .name { display: block; font: 400 clamp(2rem, 4.2vw, 3.5rem)/1.08 Georgia, 'Times New Roman', serif; color: var(--ink); text-wrap: balance; }
+  .affiliation { display: block; margin: .65rem auto 1rem; color: var(--umn-maroon); font: .875rem Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: .22em; }
+  .mast nav, .colophon { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 clamp(1rem, 3vw, 2.5rem); border-top: 1px solid #63796e; }
+  .mast nav { border-bottom: 1px solid #63796e; }
   .mast nav a, .colophon a { display: inline-flex; align-items: center; min-height: 44px; }
   .mast nav a { font-size: .925rem; color: var(--ink); }
   .mast nav a:is(:hover, [aria-current]), .colophon a:hover { color: var(--umn-maroon); text-decoration: underline 2px var(--umn-gold); text-underline-offset: .35em; }
   .mast a:focus-visible, .colophon a:focus-visible { outline: 2px solid var(--umn-maroon); outline-offset: 2px; }
   .colophon { margin-top: 3rem; padding-block: 1.25rem; font-size: .85rem; }
-  .colophon span { margin-right: auto; }
+  .colophon a { color: var(--ink); }
   @media (max-width: 42rem) {
     .mast nav { column-gap: 1.15rem; }
     .mast nav a { font-size: .875rem; }
