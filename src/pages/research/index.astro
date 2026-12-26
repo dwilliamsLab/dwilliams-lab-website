@@ -1,116 +1,85 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Feature from '@/components/Feature.astro';
+import Specimen from '@/components/Specimen.astro';
+
+// One entry per research theme, in page order.
+//   id     Anchor for links, for example /research/#tissue-repair
+//   study  Notebook drawing shown above the heading. It is a file name in
+//          public/images/specimens/. Leave it out until a theme has an
+//          approved drawing.
+//   text   One string per paragraph.
+const themes = [
+  {
+    id: 'immune-organization',
+    title: 'Immune organization',
+    study: 'immune-cell-neighborhood',
+    text: [
+      'The oral mucosa meets microbes, chewing forces and a changing environment every day, yet in most people it stays healthy. To understand how, we mapped where epithelial, stromal, vascular and immune cells sit in relation to one another in human gingiva. That work showed that these cells gather into specialized neighborhoods, and that the neighborhoods are reshaped in periodontal disease.',
+      'We now focus on the tissue next to the tooth, where periodontal inflammation begins. There we ask how the epithelium and the fibroblasts beneath it signal to each other and to nearby immune cells. To answer these questions we combine single-cell sequencing with spatial transcriptomics and imaging, and we develop software to analyze these data.',
+    ],
+  },
+  {
+    id: 'host-microbe-interactions',
+    title: 'Host–microbe interactions',
+    study: 'oral-bacteria',
+    text: [
+      'The oral barrier lives alongside a dense community of microbes. Most of the time the immune system tolerates them, and the rules that decide when it responds instead are still unclear. We study how exposure to specific oral bacteria shapes T cell responses in the gingiva.',
+      'Using bacteria linked to periodontal disease, we follow the immune cells that recognize a single microbe from first encounter to chronic inflammation. We also ask whether the oral mucosa can serve as a route for vaccines against oral disease.',
+    ],
+  },
+  {
+    id: 'tissue-repair',
+    title: 'Tissue repair',
+    study: 'fibroblast',
+    text: [
+      'Wounds in the mouth close quickly and leave little or no scar. The same injury in skin heals more slowly and scars. We use this contrast to learn what allows a tissue to regenerate.',
+      'We compare healing across tissues and species to find the programs that regenerating tissues share. Our focus is on how fibroblasts, immune cells and nerves work together after injury, and why that cooperation gives way to fibrosis elsewhere. The long-term goal is to bring the healing capacity of the oral mucosa to tissues that scar.',
+    ],
+  },
+  {
+    id: 'oral-systemic-communication',
+    title: 'Oral–systemic communication',
+    text: [
+      'Inflammation in the mouth does not stay in the mouth. Periodontal disease is linked to conditions throughout the body, and in most cases the reason is unknown. We study how immune responses at the oral barrier reach distant tissues.',
+      'Our current work follows three of these connections. One is the relationship between periodontal disease and rheumatoid arthritis. Another is how oral inflammation during pregnancy affects the maternal-fetal interface and the developing immune system of the offspring. The third is how a lifetime of microbial exposure shapes aging at the oral barrier.',
+    ],
+  },
+];
 ---
 
-<BaseLayout title="Research" description="Research areas of the Laboratory of Oral Mucosal Immunity.">
-  <div class="container">
-    <div class="page-header">
-      <h1>Research Topics</h1>
+<BaseLayout title='Research' description='Research themes of the Laboratory of Oral Mucosal Immunity.'>
+  <div class='folio'>
+    <header class='lead'>
+      <h1>Research</h1>
       <p>Four interconnected themes guide our work at the oral barrier.</p>
-    </div>
-  </div>
-
-  <div class="container research-sections">
-    <section class="research-section">
-      <h2>Immune organization at the oral barrier</h2>
-      <Feature image="/images/imm-org.png" imageAlt="Immune organization diagram">
-        <p>
-          A central goal of our lab is to understand how the oral mucosa organizes immune responses
-          in a tissue that is constantly exposed to microbes, mechanical stress, and environmental
-          change. We study how epithelial, stromal, vascular, and immune cells assemble into
-          specialized neighborhoods that support barrier defense in health and are reshaped during
-          chronic inflammation.
-        </p>
-        <p>
-          This work has led us to a major interest in how the oral mucosa builds organized immune
-          structures near the tooth surface and how these local environments coordinate adaptive
-          immunity. More broadly, we think the unique organization of the oral mucosa is what drives
-          the distinctive immune responses we observe here.
-        </p>
-      </Feature>
-    </section>
-
-    <section class="research-section">
-      <h2>Host-microbe interactions and adaptive immunity</h2>
-      <Feature image="/images/hostmicro.png" imageAlt="Host-microbe interactions diagram" flip>
-        <p>
-          The oral barrier is home to dense and diverse microbial communities, yet many of the rules
-          governing how the immune system interprets these signals remain unclear. We are interested
-          in how microbial exposure shapes T cell responses, how protective surveillance is
-          established, and how protective responses transition to pathologic inflammation during
-          chronic disease.
-        </p>
-        <p>
-          Our research asks how the oral mucosa recognizes specific microbial challenge, how local
-          adaptive immune responses are organized, and how tissue-resident immune activity
-          contributes to both oral disease and broader systemic consequences.
-        </p>
-      </Feature>
-    </section>
-
-    <section class="research-section">
-      <h2>Regeneration and wound healing</h2>
-      <Feature image="/images/wh.png" imageAlt="Wound healing diagram">
-        <p>
-          In contrast to many adult tissues, the oral mucosa can heal rapidly while preserving
-          barrier integrity and limiting scar formation. We study this regenerative capacity as a
-          window into the tissue features that promote effective repair, with particular interest in
-          how local stromal, immune, and neural programs help maintain a pro-healing environment.
-        </p>
-        <p>
-          Our goal is to understand why some injuries resolve through regeneration while others
-          progress toward fibrosis, and to define the shared principles that underlie privileged
-          healing across species, tissues, and disease contexts.
-        </p>
-      </Feature>
-    </section>
-
-    <section class="research-section">
-      <h2>Oral-systemic communication</h2>
-      <Feature image="/images/oral-systemic.png" imageAlt="Oral-systemic communication diagram" flip>
-        <p>
-          Our lab is interested in how local inflammatory events at the oral barrier influence
-          physiology beyond the mouth. We investigate how oral immune responses intersect with
-          systemic processes including chronic inflammatory disease, autoimmunity, and
-          maternal-fetal biology.
-        </p>
-        <p>
-          This theme extends our work from local tissue organization to whole-body communication,
-          asking how the mouth functions not only as a barrier surface but also as a signaling hub
-          with consequences for distant tissues.
-        </p>
-      </Feature>
-    </section>
-  </div>
-
-  <div class="container">
-    <p class="ai-note">Visuals on this page use AI-generated images. The ideas are our own.</p>
+    </header>
+    {themes.map((theme) => (
+      <section id={theme.id} class='theme'>
+        <div class='plate'>
+          {theme.study && <Specimen file={theme.study} />}
+          <h2>{theme.title}</h2>
+        </div>
+        <div class='notes'>{theme.text.map((paragraph) => <p>{paragraph}</p>)}</div>
+      </section>
+    ))}
+    <p class='ai-note'>Visuals on this page use AI-generated images. The ideas are our own.</p>
   </div>
 </BaseLayout>
 
 <style>
-  .research-sections {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(var(--space-16), 10vw, var(--space-24));
-    padding-block: var(--space-12);
-  }
-
-  .research-section h2 {
-    font-size: var(--text-xl);
-    font-family: var(--font-display);
-    font-weight: 400;
-    margin-bottom: var(--space-8);
-  }
-
-  .ai-note {
-    text-align: center;
-    font-size: var(--text-xs);
-    font-style: italic;
-    color: var(--color-text-faint);
-    max-width: 40rem;
-    margin: 0 auto var(--space-16);
-    padding: var(--space-4) 0;
+  .folio { width: min(94%, 72rem); margin: auto; color: var(--ink); --serif: Georgia, 'Times New Roman', serif; --line: 1px solid #63796e; }
+  .lead { text-align: center; padding: 2.6rem 0 2.2rem; }
+  .folio h1 { font: 400 clamp(2.25rem, 5.4vw, 4rem)/1.05 var(--serif); letter-spacing: -.03em; color: inherit; margin: 0 0 1rem; }
+  .lead p { max-width: 60ch; margin: 0 auto; color: inherit; font-size: clamp(1rem, 1.8vw, 1.35rem); line-height: 1.42; text-wrap: balance; }
+  .theme { display: grid; grid-template-columns: 15rem minmax(0, 38rem); justify-content: center; gap: 0 clamp(2rem, 5vw, 4.5rem); align-items: start; border-top: var(--line); padding: 2.4rem 0 2.6rem; scroll-margin-top: 1rem; }
+  .plate { text-align: center; }
+  .folio h2 { font: italic 400 clamp(1.45rem, 2.4vw, 1.85rem)/1.15 var(--serif); color: inherit; margin: .5rem 0 0; text-wrap: balance; }
+  .notes p { max-width: none; margin: 0 0 1.1rem; color: inherit; font-size: 1.0625rem; line-height: 1.65; }
+  .notes p:last-child { margin-bottom: 0; }
+  .ai-note { border-top: var(--line); max-width: none; margin: 0; padding-top: 1.2rem; text-align: center; font: italic .85rem var(--serif); color: inherit; }
+  @media (max-width: 48rem) {
+    .theme { display: block; padding: 2rem 0 2.2rem; }
+    .plate { margin-bottom: 1.2rem; }
+    .notes { max-width: 38rem; margin-inline: auto; }
   }
 </style>
